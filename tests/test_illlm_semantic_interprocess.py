@@ -96,9 +96,8 @@ def test_native_v4_interprocess_semantic_rehash_rejected(tmp_path):
         "status": "FAILED", "reason": "SEMANTIC_V4_ADMISSION_POLICY", "index": 6,
     }
 
-
-// R17.1 additive regressions: correlation-idempotency must hold across
-// independent OS processes, not merely threads or one interpreter.
+# R17.1 additive regressions: correlation-idempotency must hold across
+# independent OS processes, not merely threads or one interpreter.
 def _idempotency_writer(path, payload, barrier, results):
     try:
         ledger = ILLLMImmutableLedger(path)
