@@ -95,3 +95,82 @@ def test_native_v4_interprocess_semantic_rehash_rejected(tmp_path):
     assert ILLLMImmutableLedger(path).verify() == {
         "status": "FAILED", "reason": "SEMANTIC_V4_ADMISSION_POLICY", "index": 6,
     }
+
+
+// R17.1 additive regressions: correlation-idempotency must hold across
+// independent OS processes, not merely threads or one interpreter.
+def _idempotency_writer(path, payload, barrier, results):
+    try:
+        ledger = ILLLMImmutableLedger(path)
+        barrier.wait(timeout=20)
+        event = ledger.append(
+            source_uri="braink://tests/illlm/interprocess-idempotency",
+            source_level="SOURCE",
+            semantic_type="TEST",
+            correlation_id="test/illlm/shared-correlation",
+            payload=payload,
+            lexical_state={"lexical": "stable"},
+            illlm_state={"state": 1},
+            idempotency_payload_field="candidate_hash",
+        )
+        results.put({"status": "ACCEPTED", "event_root": event.event_root})
+    except BaseException as exc:
+        results.put({"status": "REJECTED", "error_type": type(exc).__name__, "error": str(exc)})
+
+
+def _run_idempotency_pair(path, payloads):
+    from queue import Empty
+
+    ctx = multiprocessing.get_context("spawn")
+    barrier = ctx.Barrier(2)
+    results = ctx.Queue()
+    children = [
+        ctx.Process(target=_idempotency_writer, args=(str(path), payload, barrier, results))
+        for payload in payloads
+    ]
+    for child in children:
+        child.start()
+    for child in children:
+        child.join(30)
+    for child in children:
+        if child.is_alive():
+            child.terminate()
+            child.join(5)
+    assert [child.exitcode for child in children] == [0, 0]
+    received = []
+    for _ in children:
+        try:
+            received.append(results.get(timeout=5))
+        except Empty:
+            raise AssertionError("MISSING_IDEMPOTENCY_PROCESS_RESULT")
+    return received
+
+
+def test_two_process_identical_correlation_replay_has_one_physical_event(tmp_path):
+    path = tmp_path / "identical-replay.jsonl"
+    payload = {"candidate_hash": "stable-candidate", "semantic": "same-payload"}
+    results = _run_idempotency_pair(path, [payload, payload])
+    assert all(result["status"] == "ACCEPTED" for result in results), results
+    assert len({result["event_root"] for result in results}) == 1, results
+    ledger = ILLLMImmutableLedger(path)
+    verification = ledger.verify()
+    assert verification["status"] == "PASS" and verification["events"] == 1, verification
+    assert len(ledger.read_by_correlation("test/illlm/shared-correlation")) == 1
+
+
+def test_two_process_conflicting_correlation_replay_fails_closed(tmp_path):
+    path = tmp_path / "conflicting-replay.jsonl"
+    payloads = [
+        {"candidate_hash": "same-key", "semantic": "payload-A"},
+        {"candidate_hash": "same-key", "semantic": "payload-B"},
+    ]
+    results = _run_idempotency_pair(path, payloads)
+    accepted = [result for result in results if result["status"] == "ACCEPTED"]
+    rejected = [result for result in results if result["status"] == "REJECTED"]
+    assert len(accepted) == 1 and len(rejected) == 1, results
+    assert rejected[0]["error_type"] == "ValueError", rejected
+    assert rejected[0]["error"] == "CORRELATION_REPLAY_CONFLICT", rejected
+    ledger = ILLLMImmutableLedger(path)
+    verification = ledger.verify()
+    assert verification["status"] == "PASS" and verification["events"] == 1, verification
+    assert len(ledger.read_by_correlation("test/illlm/shared-correlation")) == 1
