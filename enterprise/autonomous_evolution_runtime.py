@@ -18,7 +18,29 @@ class AutonomousEvolutionRuntime(SelfAddressingRuntime):
         decision=self.observer_policy.as_dict(event)
         self.decisions.append(decision)
         if decision["action"] in {"QUARANTINE_AND_REPAIR","AMEND_OR_REPAIR","DEFER_AND_RESOLVE","RECONCILE"}:
-            self.continuations.enqueue(f"KEX://CONTINUATION/{subject}","process://runtime/reconcile",{"subject":subject,"signal":event,"decision":decision},priority=decision["continuation_priority"])
+            # Base observe() may already have enqueued a generic repair for this
+            # exact observer event. Reuse it and attach the policy decision so
+            # one signal cannot create two runnable reconciliation continuations.
+            existing = next(
+                (
+                    continuation for continuation in self.continuations.queue.values()
+                    if continuation.state == "READY"
+                    and continuation.process_id == "process://runtime/reconcile"
+                    and continuation.payload.get("subject") == subject
+                    and (continuation.payload.get("signal") or {}).get("at_ns") == event["at_ns"]
+                ),
+                None,
+            )
+            if existing is not None:
+                existing.payload["decision"] = decision
+                existing.priority = max(existing.priority, decision["continuation_priority"])
+            else:
+                self.continuations.enqueue(
+                    f"KEX://CONTINUATION/{subject}",
+                    "process://runtime/reconcile",
+                    {"subject":subject,"signal":event,"decision":decision},
+                    priority=decision["continuation_priority"],
+                )
         self.checkpoint()
         return {"event":event,"decision":decision}
     def mutate(self, subject_id, target_address, payload, signals=None):
