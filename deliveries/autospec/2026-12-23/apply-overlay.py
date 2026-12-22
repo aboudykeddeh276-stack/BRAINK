@@ -6,3 +6,11 @@ with tarfile.open(fileobj=io.BytesIO(data),mode='r:gz') as archive:archive.extra
 html=Path(sys.argv[1])/'public/obd/AutoSpec.html'
 if hashlib.sha256(html.read_bytes()).hexdigest()!=m['html_sha256']:raise SystemExit('Final HTML hash mismatch')
 print('Final release overlay verified')
+
+device_manifest=base/'device-overlay-manifest.json'
+if device_manifest.exists():
+ d=json.loads(device_manifest.read_text());raw=base64.b64decode(''.join((base/n).read_text() for n in d['parts']),validate=True)
+ if hashlib.sha256(raw).hexdigest()!=d['archive_sha256']:raise SystemExit('Device overlay mismatch')
+ with tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz') as archive:archive.extractall(sys.argv[1],filter='data')
+ if hashlib.sha256(html.read_bytes()).hexdigest()!=d['html_sha256']:raise SystemExit('Device HTML mismatch')
+ print('Device download and import overlay verified')
