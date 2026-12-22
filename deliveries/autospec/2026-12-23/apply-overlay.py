@@ -14,3 +14,11 @@ if device_manifest.exists():
  with tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz') as archive:archive.extractall(sys.argv[1],filter='data')
  if hashlib.sha256(html.read_bytes()).hexdigest()!=d['html_sha256']:raise SystemExit('Device HTML mismatch')
  print('Device download and import overlay verified')
+
+compute_manifest=base/'compute-overlay-manifest.json'
+if compute_manifest.exists():
+ c=json.loads(compute_manifest.read_text());raw=base64.b64decode(''.join((base/n).read_text() for n in c['parts']),validate=True)
+ if hashlib.sha256(raw).hexdigest()!=c['archive_sha256']:raise SystemExit('Compute overlay mismatch')
+ with tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz') as archive:archive.extractall(sys.argv[1],filter='data')
+ if hashlib.sha256(html.read_bytes()).hexdigest()!=c['html_sha256']:raise SystemExit('Compute HTML mismatch')
+ print('Keddeh1 compute source overlay verified; run scripts/build-owner-host.py to rebuild the owner delivery ZIP')
