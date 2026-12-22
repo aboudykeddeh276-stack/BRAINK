@@ -1,0 +1,9 @@
+{
+  "archive_sha256": "e50f3bb88330d722b7e2fbfdc3de97fa5659a552c158159f3a1548ac5fe2a437",
+  "parts": [
+    "device-overlay.part-000.b64",
+    "device-overlay.part-001.b64",
+    "device-overlay.part-002.b64"
+  ],
+  "html_sha256": "f91193fb9a9c0050175f8d2e08374675a53051d8f07d57a71fafb108f80f974f"
+}
