@@ -1,0 +1,17 @@
+{
+  "archive_sha256": "7ca6aeea35e42d48d6fac8e265c94a66b4eab71affbff4dbfb12adebe980f8e4",
+  "parts": [
+    "final-overlay.part-000.b64",
+    "final-overlay.part-001.b64",
+    "final-overlay.part-002.b64"
+  ],
+  "paths": [
+    "scripts/build-autospec.py",
+    "public/obd/AutoSpec.html",
+    "public/obd/index.html",
+    "public/obd/AutoSpec-source.zip",
+    "public/obd/manifest.json",
+    "tests/autospec.test.mjs"
+  ],
+  "html_sha256": "40da1bd75201eafc689c92a9573f2cc664469caf2a7683bc05754028dbe54d82"
+}
