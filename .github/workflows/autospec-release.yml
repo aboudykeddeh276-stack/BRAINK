@@ -1,0 +1,41 @@
+name: AutoSpec release qualification
+on:
+  push:
+    branches: ['autospec/2026-12-23-launch']
+    paths: ['deliveries/autospec/2026-12-23/**', '.github/workflows/autospec-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore verified full Site source
+        run: |
+          python3 deliveries/autospec/2026-12-23/restore.py "$RUNNER_TEMP/autospec-site"
+          python3 deliveries/autospec/2026-12-23/apply-overlay.py "$RUNNER_TEMP/autospec-site"
+      - name: Build self-contained HTML and run actual module tests
+        run: |
+          cd "$RUNNER_TEMP/autospec-site"
+          python3 scripts/build-autospec.py
+          node --test tests/autospec.test.mjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: android-actions/setup-android@v3
+      - name: Build Android native host
+        run: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          gradle -p "$RUNNER_TEMP/autospec-site/native/autospec" :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AutoSpec-HTML-and-development-APK
+          path: |
+            ${{ runner.temp }}/autospec-site/public/obd/AutoSpec.html
+            ${{ runner.temp }}/autospec-site/public/obd/AutoSpec-source.zip
+            ${{ runner.temp }}/autospec-site/native/autospec/app/build/outputs/apk/debug/app-debug.apk
