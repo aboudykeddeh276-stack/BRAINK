@@ -3,15 +3,8 @@ kind: Namespace
 metadata:
   name: keddeh-runtime
 ---
-apiVersion: v1
-kind: Secret
-metadata:
-  name: braink-mcp-secret
-  namespace: keddeh-runtime
-type: Opaque
-stringData:
-  BRAINK_MCP_HMAC_KEY_HEX: REPLACE_AT_DEPLOYMENT
----
+# Provision braink-mcp-secret using the existing KEDDEH owner secret mechanism.
+# Required independent keys: BRAINK_MCP_HMAC_KEY_HEX, BRAINK_MCP_INGRESS_BEARER.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -29,11 +22,11 @@ metadata:
   name: braink-mcp-sdk
   namespace: keddeh-runtime
 spec:
-  replicas: 2
+  # FastMCP session state is process-resident; one stateful instance until
+  # independently qualified shared session/ledger routing is available.
+  replicas: 1
   strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxUnavailable: 0
+    type: Recreate
   selector:
     matchLabels:
       app: braink-mcp-sdk
@@ -46,6 +39,7 @@ spec:
       securityContext:
         seccompProfile:
           type: RuntimeDefault
+        fsGroup: 10001
       containers:
         - name: runtime
           image: ghcr.io/aboudykeddeh276-stack/braink-mcp-sdk:REPLACE_WITH_RELEASE
@@ -59,6 +53,11 @@ spec:
                 secretKeyRef:
                   name: braink-mcp-secret
                   key: BRAINK_MCP_HMAC_KEY_HEX
+            - name: BRAINK_MCP_INGRESS_BEARER
+              valueFrom:
+                secretKeyRef:
+                  name: braink-mcp-secret
+                  key: BRAINK_MCP_INGRESS_BEARER
             - name: BRAINK_MCP_STATE_DIR
               value: /data/braink_mcp
           securityContext:
@@ -117,17 +116,6 @@ spec:
     - name: http
       port: 80
       targetPort: http
----
-apiVersion: policy/v1
-kind: PodDisruptionBudget
-metadata:
-  name: braink-mcp-sdk
-  namespace: keddeh-runtime
-spec:
-  minAvailable: 1
-  selector:
-    matchLabels:
-      app: braink-mcp-sdk
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

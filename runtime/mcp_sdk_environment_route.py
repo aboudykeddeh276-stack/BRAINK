@@ -12,6 +12,7 @@ def route_manifest() -> dict[str, object]:
         "entrypoint": "runtime/mcp_sdk_environment_server.py",
         "health_endpoint": "/health",
         "mcp_endpoint": "/mcp",
+        "sdk_endpoint": "/sdk",
         "sdk_manifest": "/sdk/manifest",
         "environment_manifest": "/environment",
         "dependencies": [
