@@ -74,7 +74,7 @@ jobs:
           python-version: '3.11'
       - name: Install CPU Torch for protocol verification
         run: |
-          python -m pip install 'pytest>=8,<10'
+          python -m pip install 'pytest>=8,<10' 'numpy>=1.26,<3'
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Verify registered weights and disk ledger contracts
         run: python -m pytest -q tests/test_auditable_generation.py
