@@ -1,0 +1,18 @@
+{
+  "schema": "keddeh.public.engineering-acceptance.v1",
+  "revision": 1,
+  "architecture_author": "Architect A. Keddeh",
+  "classification": "PUBLIC_SPECIFICATION",
+  "test_obligation_ids": [
+    "LC-1",
+    "LC-2",
+    "LC-3",
+    "CI-1",
+    "CI-2",
+    "CI-3",
+    "QW-1",
+    "QW-2",
+    "QW-3"
+  ],
+  "qualification": "See engineering specification for observed evidence and distinct production gates; this manifest is not an execution receipt."
+}
