@@ -20,6 +20,9 @@ REQUIRED_FILES = [
     "docs/governance/agentic-intelligence-cli.md",
     "docs/governance/strict-deep-analysis-comment.md",
     "scripts/braink-agent-cli.py",
+    "docs/public/BRAINK_PUBLIC_SERVICE_AGENT_FABRIC.md",
+    "runtime/agents/BRAINK_PUBLIC_SERVICE_AGENT_FABRIC.json",
+    "runtime/agents/BRAINK_PUBLIC_SERVICE_AGENT_ORCHESTRATOR.py",
 ]
 MANIFEST_PATH = "docs/governance/manifest.json"
 
