@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from dataclasses import asdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,8 +54,16 @@ class BrainkAgentCliTests(unittest.TestCase, GitRepoMixin):
 
             signal = braink_cli.inspect_repository(root)
             self.assertFalse(signal.dirty)
-            self.assertEqual(signal.state, "STATE_MODEL_LOCAL")
+            self.assertEqual(signal.observed_state, "STATE_MODEL_LOCAL")
+            self.assertEqual(signal.evidence_state, "SOURCE_VERIFIED")
+            self.assertEqual(signal.state, signal.observed_state)
             self.assertEqual(signal.governance_files_missing, [])
+            payload = asdict(signal)
+            self.assertEqual(payload["observed_state"], "STATE_MODEL_LOCAL")
+            self.assertEqual(payload["evidence_state"], "SOURCE_VERIFIED")
+            self.assertNotIn("state", payload)
+            with self.assertRaises(AttributeError):
+                signal.state = "STATE_PENDING"
 
     def test_modified_repository_is_dirty(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -63,7 +72,11 @@ class BrainkAgentCliTests(unittest.TestCase, GitRepoMixin):
             (root / "README.md").write_text("initial\n", encoding="utf-8")
             self.commit_all(root)
             (root / "README.md").write_text("changed\n", encoding="utf-8")
-            self.assertTrue(braink_cli.inspect_repository(root).dirty)
+            signal = braink_cli.inspect_repository(root)
+            self.assertTrue(signal.dirty)
+            self.assertEqual(signal.observed_state, "STATE_PENDING")
+            self.assertEqual(signal.evidence_state, "SOURCE_VERIFIED")
+            self.assertEqual(signal.state, signal.observed_state)
 
     def test_missing_scan_root_is_rejected(self) -> None:
         missing = Path(tempfile.gettempdir()) / "braink-definitely-missing-root"

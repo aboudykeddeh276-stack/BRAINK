@@ -40,12 +40,37 @@ class NodeContractTests(unittest.TestCase):
         self.assertEqual(a.definition_id, b.definition_id)
         registry = NodeTemplateRegistry()
         registry.register(a)
-        x = registry.instantiate(a.definition_id, parameters={"label": "Start"}, initial_state={"pressed": False})
-        y = registry.instantiate(a.definition_id, parameters={"label": "Start"}, initial_state={"pressed": True})
+        x = registry.instantiate(a.definition_id, parameters={"label": "Start"}, initial_state={"pressed": False}, instance_key="hci-start-left")
+        y = registry.instantiate(a.definition_id, parameters={"label": "Start"}, initial_state={"pressed": True}, instance_key="hci-start-right")
         self.assertEqual(x.definition_id, y.definition_id)
         self.assertEqual(x.template_identity, y.template_identity)
         self.assertNotEqual(x.instance_id, y.instance_id)
         self.assertNotEqual(x.state_hash(), y.state_hash())
+
+    def test_deterministic_instance_identity_replays_and_identityless_creation_is_rejected(self):
+        definition = make_definition("HCI_BUTTON")
+        registry = NodeTemplateRegistry()
+        registry.register(definition)
+        with self.assertRaisesRegex(ValueError, "instance_id or deterministic instance_key is required"):
+            registry.instantiate(definition.definition_id, parameters={"label": "Start"})
+        first = registry.instantiate(
+            definition.definition_id, parameters={"label": "Start"},
+            initial_state={"pressed": False}, instance_key="hci-start-primary",
+        )
+        with self.assertRaisesRegex(ValueError, "Duplicate node instance id"):
+            registry.instantiate(
+                definition.definition_id, parameters={"label": "Start"},
+                initial_state={"pressed": True}, instance_key="hci-start-primary",
+            )
+        restored = NodeTemplateRegistry()
+        restored.register(definition)
+        second = restored.instantiate(
+            definition.definition_id, parameters={"label": "Start"},
+            initial_state={"pressed": True}, instance_key="hci-start-primary",
+        )
+        self.assertEqual(first.instance_id, second.instance_id)
+        self.assertEqual(first.template_identity, second.template_identity)
+        self.assertNotEqual(first.state_hash(), second.state_hash())
 
     def test_instance_state_and_edges_are_isolated(self):
         source_def = make_definition("SOURCE")

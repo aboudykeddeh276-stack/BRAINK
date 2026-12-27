@@ -30,6 +30,16 @@ INTENT
 
 `scan` inventories available repositories and derives routes from observed state. `plan` emits a command packet for one repository. Neither command executes arbitrary repository code.
 
+## Repository observation and evidence
+
+A repository signal has separate `observed_state` and `evidence_state` fields.
+The former records governance readiness (`STATE_MODEL_LOCAL` or
+`STATE_PENDING`); the latter describes the available source evidence. For
+Python callers that used the earlier signal interface, the read-only
+`RepositorySignal.state` property aliases `observed_state`. It is not a
+serialized dataclass field. Existing proof-bearing CLI JSON keeps the two
+explicit fields and its canonical serialization unchanged.
+
 ## Command packet contract
 
 Every derived packet records:

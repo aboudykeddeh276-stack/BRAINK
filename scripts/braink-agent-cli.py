@@ -46,6 +46,15 @@ class RepositorySignal:
     observed_state: str
     evidence_state: str
 
+    @property
+    def state(self) -> str:
+        """Legacy Python accessor for the repository's observed governance state.
+
+        This does not conflate observation with evidence qualification and is
+        deliberately not a serialized dataclass field.
+        """
+        return self.observed_state
+
 @dataclass(frozen=True)
 class CommandPacket:
     command_id: str
