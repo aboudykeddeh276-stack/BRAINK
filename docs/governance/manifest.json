@@ -1,12 +1,12 @@
 {
   "ARTIFACT_DOCS_GOVERNANCE_AGENTIC_INTELLIGENCE_CLI_MD": {
     "path": "docs/governance/agentic-intelligence-cli.md",
-    "sha256": "cba1c2fde442ff74edfd0e695301db7a7061bbcf2b29f16351bafa17fe952d01",
+    "sha256": "d0a94dd667d1f77027e90ccc792c537f426415b621e6b46e1bfa30c904f10989",
     "state": "STATE_MODEL_LOCAL"
   },
   "ARTIFACT_DOCS_GOVERNANCE_MANIFEST_JSON": {
     "path": "docs/governance/manifest.json",
-    "sha256": "7469ea7d18327ac2f5031673b82808d1c67888f2dbf780294310ded0c4254d5e",
+    "sha256": "4a2b2c43676bdfdf8314e807b06a28ff76e00833fddeeff21c248d2757b69986",
     "state": "STATE_MODEL_LOCAL"
   },
   "ARTIFACT_DOCS_GOVERNANCE_REPOSITORY_GOVERNANCE_STANDARD_MD": {
@@ -56,7 +56,7 @@
   },
   "ARTIFACT_SCRIPTS_BRAINK_AGENT_CLI_PY": {
     "path": "scripts/braink-agent-cli.py",
-    "sha256": "e91d734e861e4c9356936b1074250f37cbad739fe165e1d0d99e936b1b850c17",
+    "sha256": "d550012a22825e811934405734dc847b4190746add34967d095bb00157b420aa",
     "state": "STATE_MODEL_LOCAL"
   },
   "ARTIFACT_SCRIPTS_VALIDATE_GOVERNANCE_PY": {
