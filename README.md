@@ -1,3 +1,25 @@
+# BRAINK
+
+**Architect A. Keddeh · BRAINK/KEX engineering repository**
+
+This repository is an application and engineering source boundary within the KEDDEH ecosystem. The separate [GENERAL-GOVERNANCE- repository](https://github.com/aboudykeddeh276-stack/GENERAL-GOVERNANCE-) remains the canonical governance root. This README now distinguishes repository identity from the retained original governance standard below.
+
+## Source entry points
+
+- [NativeChatBot](NativeChatBot/README.md): original SwiftUI macOS application, deterministic local routing, optional runtime bridge and build instructions.
+- [Agentic intelligence CLI](docs/governance/agentic-intelligence-cli.md): original documented command-line interface and governance contracts.
+- [Public service agent fabric](docs/public/BRAINK_PUBLIC_SERVICE_AGENT_FABRIC.md): source-defined service agent registry and orchestrator; separate runtime deployment evidence is required.
+- [Original repository governance checker](scripts/validate-governance.py): validates required source artifacts and their current manifest hashes.
+- [KEDDEH Systems](https://www.keddeh.com/): the public engineering estate, independent of this repository's build and deployment proof.
+
+`WHOLE_NAME: WHOLE_BRAINK_ENGINEERING_REPOSITORY` | `WHOLE_OWNER_LINEAGE: a.keddeh` | `GOVERNANCE_ROOT: GENERAL-GOVERNANCE-`
+
+`REPOSITORY_STATE: STATE_MODEL_LOCAL` describes the source checkout only; follow the actual application build, tests and runtime readback before assigning a release state.
+
+## Retained original governance baseline
+
+The original README content follows intact for historical governance and bootstrap lineage.
+
 # GENERAL-GOVERNANCE-
 
 GENERAL-GOVERNANCE- is the root repository-management standard for BRAINK/KEX repositories.
